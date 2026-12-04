@@ -322,3 +322,39 @@ button:disabled, input:disabled { cursor: not-allowed; opacity: .6; }
 @keyframes feedbackWidgetIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:640px){.feedback-widget-root{right:14px;bottom:calc(82px + env(safe-area-inset-bottom));gap:9px}.feedback-widget-launcher{min-height:45px;padding:0 15px}.feedback-widget-panel{padding:15px}}
 @media(prefers-reduced-motion:reduce){.feedback-widget-panel,.feedback-widget-launcher{animation:none;transition:none}.feedback-widget-launcher:hover{transform:none}}
+
+
+/* Compact bottom-floating feedback composer */
+.feedback-widget-root{
+  right:16px;
+  bottom:22px;
+  gap:9px;
+}
+.feedback-widget-panel{
+  width:min(300px,calc(100vw - 28px));
+  padding:13px;
+  border-radius:16px;
+  box-shadow:0 12px 34px rgba(28,22,17,.18);
+}
+.feedback-widget-header{margin-bottom:10px}
+.feedback-widget-header strong{font-size:13px}
+.feedback-widget-close{width:27px;height:27px}
+.feedback-widget-label{margin-bottom:6px;font-size:10px}
+.feedback-widget-textarea{
+  min-height:78px;
+  max-height:24vh;
+  padding:10px;
+  border-radius:10px;
+  font-size:11px;
+}
+.feedback-widget-send{min-height:37px;margin-top:8px;border-radius:10px;font-size:11px}
+.feedback-widget-status{margin-top:7px;font-size:9px}
+@media(max-width:640px){
+  .feedback-widget-root{
+    right:11px;
+    bottom:calc(82px + env(safe-area-inset-bottom));
+    gap:8px;
+  }
+  .feedback-widget-launcher{min-height:41px;padding:0 13px;font-size:11px}
+  .feedback-widget-panel{width:min(300px,calc(100vw - 22px));padding:12px}
+}
