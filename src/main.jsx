@@ -523,7 +523,12 @@ function AuthScreen({ apiBaseUrl, notice, onAuthenticated }) {
     try {
       setBusy(true);
       if (mode === 'signup') {
-        await requestAuth('sign-up/email', { name: name.trim(), email: email.trim(), password });
+        await requestAuth('sign-up/email', {
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          callbackURL: window.location.origin + window.location.pathname
+        });
         setMode('signin');
         setPassword('');
         setConfirmPassword('');
