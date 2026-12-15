@@ -14,7 +14,7 @@ import './mobile-polish.css';
 import './demo-nav.css';
 import './auth.css';
 
-const API_BASE_URL = (window.ADSPLUS_CONFIG?.apiBaseUrl || 'https://api.adsplusprof.me').replace(/\\/$/, '');
+const API_BASE_URL = (window.ADSPLUS_CONFIG?.apiBaseUrl || 'https://api.adsplusprof.me').replace(/\/$/, '');
 const AUTH_URL = API_BASE_URL + '/api/auth';
 
 function milliPaiseToPaise(value) {
