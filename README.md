@@ -1,18 +1,32 @@
 # Ads+ User App
 
-React + Vite account dashboard with Overview, Earnings, Wallet, Profile, Help and an admin surface. Authentication uses Firebase Google Sign-In and the Ads+ API.
+React + Vite user account dashboard for https://user.adsplusprof.me.
 
-## Live-data safety
-- No fake wallet balances or reward records are generated.
-- Wallet balance is converted from server milli-paise to display paise with integer arithmetic.
-- Payout history is loaded from the server and submissions include an idempotency key.
-- Creator referrals/coupons are intentionally outside the current release scope and are removed from navigation.
-- `public/adsplus-config.json` stays blank until the production API origin is verified and deployed. Do not point the production user app at staging.
+## Authentication
+- Shared Better Auth session with Ads+ Studio.
+- Email/password sign-in and account creation with email verification.
+- Google sign-in through the Ads+ API OAuth callback.
+- TOTP verification for accounts with two-factor authentication.
+- HttpOnly session cookies; no access token or API secret is stored in localStorage.
+- Sign out ends the server session.
+
+## Live account data
+The dashboard reads authenticated earnings, reward/payout history and payout requests from the Ads+ API. It does not create sample wallet balances or pretend that a payout was completed. Payout requests remain disabled in the UI until Ads+ enables the capability.
+
+## API configuration
+public/adsplus-config.json contains only the public HTTPS API origin:
+
+```json
+{
+  "apiBaseUrl": "https://api.adsplusprof.me"
+}
+```
+
+Never put Google client secrets, email provider credentials, database passwords or signing keys in this file.
 
 ## Development
 ```sh
-npm install
+npm ci
 npm run build
 npm run dev -- --host 0.0.0.0
 ```
-See [API-CONTRACT.md](./API-CONTRACT.md) for the current endpoint contract.
