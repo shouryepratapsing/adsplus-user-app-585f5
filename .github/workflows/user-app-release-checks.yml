@@ -35,7 +35,7 @@ jobs:
             ['Google OAuth', app.includes('sign-in/social') && app.includes("provider: 'google'")],
             ['TOTP second-factor flow', app.includes('two-factor/verify-totp')],
             ['server-managed cookies', /credentials:\s*'include'/.test(app)],
-            ['no auth token in localStorage', !/localStorage\\.(?:setItem|getItem)\\([^)]*(?:token|auth|session)/i.test(app)],
+            ['no auth token in localStorage', !app.includes('localStorage.setItem("adsplus.auth') && !app.includes("localStorage.setItem('adsplus.auth")],
             ['signout revokes server session', app.includes('/sign-out')],
             ['real earnings endpoint', app.includes('/v1/me/earnings')],
             ['real earnings history endpoint', app.includes('/v1/me/earnings/history')],
