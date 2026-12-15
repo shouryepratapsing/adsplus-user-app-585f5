@@ -1,30 +1,32 @@
 # Ads+ User App — API contract
 
-The dashboard authenticates with Firebase Google Sign-In and sends the Firebase ID token as `Authorization: Bearer <token>`. The older email-OTP and creator-coupon API are not part of this release.
+The User App and Ads+ Studio share the same Better Auth account and server-managed session at https://api.adsplusprof.me/api/auth. All browser requests use credentials: include and HTTPS. The app does not put bearer/session tokens in localStorage.
 
-## Configuration
-Set `public/adsplus-config.json` `apiBaseUrl` to the HTTPS origin of the deployed **production Ads+ API** only after production smoke tests pass. Keep it blank in previews until an environment-specific config is provided. Never put secrets in this public JSON.
+## Authentication routes
+- GET /api/auth/get-session — restore the current session.
+- POST /api/auth/sign-in/email — email/password sign-in.
+- POST /api/auth/sign-up/email — create account; email verification is required before account APIs can be used.
+- POST /api/auth/sign-in/social — Google OAuth (provider: google); callback returns to the app origin.
+- POST /api/auth/two-factor/verify-totp — verify TOTP for accounts with two-factor authentication.
+- POST /api/auth/sign-out — revoke the current session.
 
 ## Read endpoints
-- `GET /v1/me/earnings`
-- `GET /v1/me/earnings/history?limit=50&offset=0`
-- `GET /v1/payouts?limit=50&offset=0`
+- GET /v1/me/earnings
+- GET /v1/me/earnings/history?limit=50&offset=0
+- GET /v1/payouts?limit=50&offset=0
 
-All require a Firebase ID token. The earnings endpoint returns `wallet_balance_milli_paise`, `pending_rewards_milli_paise`, and `credited_rewards_milli_paise`. Milli-paise to paise conversion is integer division by 1000 for display; keep source values as strings.
-
-History items use `kind`, `id`, `amount_milli_paise`, `status`, and `created_at`. The payout list returns status and a masked UPI ID; never show or persist the full destination from history.
+All require a valid Ads+ user session. Milli-paise values remain strings and are converted to paise using integer division for display.
 
 ## Payout request
-`POST /v1/payouts`
+POST /v1/payouts requires an Idempotency-Key header and body:
 
-Headers: Firebase `Authorization`, JSON `Content-Type`, and `Idempotency-Key` (8–128 characters). Body:
 ```json
 { "amount_paise": "2000", "upi_id": "name@upi" }
 ```
-Minimum is ₹20. The API validates user state, UPI format, pending payout, wallet balance and atomically debits the wallet with an append-only spend ledger entry. Reuse the same key when retrying the same submission after network uncertainty. HTTP 200/201 means a request was recorded, not paid. Admin approval and manual UPI payout remain required; rejected requests must refund through an idempotent ledger entry.
 
-## Safety
-- Do not bundle the production API origin until its deployment and CORS are verified.
-- Never invent wallet/reward/payout data in the browser.
-- Payout status must come from the server; a request is not payment.
-- Admin authorization is enforced by the API, not by hiding UI controls.
+Minimum is ₹20. The server validates account status, UPI format, available wallet balance, pending requests and idempotency, and debits the wallet atomically. An accepted request is not a completed payment. The User App keeps payout submission disabled until the server capability is enabled.
+
+## Security
+- CORS and Better Auth trusted-origin allowlists must include https://user.adsplusprof.me and https://studio.adsplusprof.me.
+- Google OAuth client secrets, session secrets, email credentials and database credentials stay server-side.
+- The browser uses HttpOnly cookies and never trusts client-supplied roles, wallet balances or reward amounts.
