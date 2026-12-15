@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feature/user-app-api-contract-fix-20261127"]
+    branches: [main, "feature/user-app-api-contract-fix-20261127", "better-auth-login"]
 
 permissions:
   contents: read
@@ -16,26 +16,36 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Verify API contract and release boundaries
+      - name: Verify shared Better Auth contract and real-data boundaries
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const app = fs.readFileSync('src/main.jsx', 'utf8');
-          const api = fs.readFileSync('src/adsplus-api.js', 'utf8');
+          const authCss = fs.readFileSync('src/auth.css', 'utf8');
           const contract = fs.readFileSync('API-CONTRACT.md', 'utf8');
+          const html = fs.readFileSync('index.html', 'utf8');
           const config = JSON.parse(fs.readFileSync('public/adsplus-config.json', 'utf8'));
           const checks = [
-            ['wallet milli-paise conversion', /wallet_balance_milli_paise/.test(app)],
-            ['payout list endpoint', /\/v1\/payouts\?limit=50/.test(app)],
-            ['payout idempotency key', /Idempotency-Key/.test(app) && /headers: extraHeaders/.test(api)],
-            ['Firebase bearer auth header', api.includes('headers.Authorization') && api.includes('Bearer')],
-            ['creator/referral navigation removed', !/id: 'coupons'/.test(app)],
-            ['production API origin not prematurely configured', config.apiBaseUrl === ''],
-            ['API contract documents manual payout', /manual UPI payout/.test(contract)]
+            ['shared Better Auth session endpoint', app.includes('/api/auth/get-session')],
+            ['email sign-in and signup', app.includes('sign-in/email') && app.includes('sign-up/email')],
+            ['Google OAuth', app.includes('sign-in/social') && app.includes("provider: 'google'")],
+            ['TOTP second-factor flow', app.includes('two-factor/verify-totp')],
+            ['server-managed cookies', /credentials:\s*'include'/.test(app)],
+            ['no auth token in localStorage', !/localStorage\\.(?:setItem|getItem)\\([^)]*(?:token|auth|session)/i.test(app)],
+            ['signout revokes server session', app.includes('/sign-out')],
+            ['real earnings endpoint', app.includes('/v1/me/earnings')],
+            ['real earnings history endpoint', app.includes('/v1/me/earnings/history')],
+            ['real payout history endpoint', app.includes('/v1/payouts?limit=50')],
+            ['payout idempotency key', app.includes('Idempotency-Key')],
+            ['demo account removed', !app.includes('makeDemoDashboard') && !app.includes('DEMO_USER')],
+            ['official API origin configured', config.apiBaseUrl === 'https://api.adsplusprof.me'],
+            ['runtime API origin injected before app boot', html.includes('window.ADSPLUS_CONFIG')],
+            ['auth page styling included', html.includes('/src/main.jsx') && authCss.includes('.auth-screen')],
+            ['contract documents shared login', contract.includes('Google OAuth')]
           ];
           for (const [name, pass] of checks) {
             console.log((pass ? 'PASS ' : 'FAIL ') + name);
